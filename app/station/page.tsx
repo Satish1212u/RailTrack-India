@@ -1,162 +1,130 @@
-"use client";
-
-import React, { useState, useEffect, Suspense } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
-import { Search, AlertTriangle, ExternalLink } from "lucide-react";
-import { StationBoardResult } from "@/types/railway";
-import { StationBoardView } from "@/components/features/StationBoardView";
-import { StationAutocompleteInput } from "@/components/features/StationAutocompleteInput";
-import { CatalogMatches } from "@/components/features/CatalogMatches";
+import React from "react";
+import Link from "next/link";
+import type { Metadata } from "next";
+import { Building2, ArrowRight } from "lucide-react";
+import { StationBoardClient } from "@/components/features/pages/StationBoardClient";
 import { GlassCard } from "@/components/ui/GlassCard";
-import { GlassButton } from "@/components/ui/GlassButton";
-import { LoadingSkeleton } from "@/components/ui/LoadingSkeleton";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SeoFaqSection } from "@/components/seo/SeoFaqSection";
+import { absoluteUrl } from "@/lib/seo/config";
+import {
+  buildBreadcrumbSchema,
+  buildFaqSchema,
+  buildWebApplicationSchema,
+  FaqItem,
+} from "@/lib/seo/schema";
+import { getIndexableStations } from "@/lib/seo/programmaticCatalog";
 
-const POPULAR_STATIONS = [
-  { code: "NDLS", name: "New Delhi" },
-  { code: "DBG", name: "Darbhanga" },
-  { code: "MMCT", name: "Mumbai Central" },
-  { code: "HWH", name: "Howrah" },
-  { code: "CNB", name: "Kanpur Central" },
-  { code: "BSB", name: "Varanasi" },
+export const revalidate = 3600;
+
+export const metadata: Metadata = {
+  title: "Live Station Board — Train Arrival & Departure India | RailTrack India",
+  description:
+    "Check live railway station arrival and departure boards across India. View incoming trains, platform assignments, scheduled vs expected timings, and delays.",
+  keywords: [
+    "Live Station Board",
+    "Train Arrival and Departure",
+    "Next Trains at Station",
+    "Indian Railway Station Enquiry",
+  ],
+  alternates: {
+    canonical: absoluteUrl("/station"),
+  },
+  openGraph: {
+    title: "Live Station Board — Train Arrival & Departure | RailTrack India",
+    description:
+      "Live arrival and departure boards for New Delhi, Darbhanga, Mumbai Central, Howrah, Kanpur Central, and 400+ Indian railway junctions.",
+    url: absoluteUrl("/station"),
+    type: "website",
+  },
+};
+
+const STATION_FAQS: FaqItem[] = [
+  {
+    question: "How does the Live Station Arrival and Departure Board work?",
+    answer:
+      "Enter any Indian Railway station name or station code (like NDLS, DBG, MMCT, HWH, CNB) to fetch upcoming arrivals and departures, expected delay minutes, and fallback directory matches when live station quota is limited.",
+  },
+  {
+    question: "Where can I view permanent station pages with train lists and zone details?",
+    answer:
+      "Visit the Indian Railway Stations Directory or click any major junction card below to open its dedicated station profile with originating, terminating, and corridor connections.",
+  },
 ];
 
-function StationBoardContent() {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const codeParam = searchParams.get("code") || "NDLS";
-
-  const [query, setQuery] = useState(codeParam);
-  const [activeCode, setActiveCode] = useState(codeParam);
-  const [board, setBoard] = useState<StationBoardResult | null>(null);
-  const [activeType, setActiveType] = useState<"all" | "arrivals" | "departures">("all");
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchStationBoard = async (stationCode: string) => {
-    setIsLoading(true);
-    setError(null);
-
-    try {
-      const res = await fetch(`/api/stations/live?code=${encodeURIComponent(stationCode)}`);
-      const json = await res.json();
-
-      if (!json.success) {
-        setError(json.error?.message || `Station ${stationCode} live board unavailable`);
-        setBoard(null);
-      } else {
-        setBoard(json.data);
-        setActiveCode(stationCode);
-      }
-    } catch {
-      setError("Failed to fetch live station board. Please try again.");
-      setBoard(null);
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    if (codeParam) {
-      setQuery(codeParam);
-      setActiveCode(codeParam);
-      fetchStationBoard(codeParam);
-    }
-  }, [codeParam]);
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const clean = query.trim().toUpperCase();
-    if (clean) {
-      router.push(`/station?code=${encodeURIComponent(clean)}`);
-    }
-  };
-
-  return (
-    <div className="w-full space-y-8 py-2">
-      <GlassCard
-        variant="elevated"
-        className="overflow-visible p-6 md:p-8 border border-[var(--border-glass)] max-w-3xl mx-auto"
-      >
-        <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-4 items-end">
-          <div className="flex-1 w-full">
-            <StationAutocompleteInput
-              label="Station Name or Code"
-              placeholder="Enter station name or code (e.g. NDLS, Darbhanga, Howrah)"
-              value={query}
-              onChangeCode={setQuery}
-              required
-            />
-          </div>
-          <GlassButton type="submit" variant="primary" size="md" className="w-full sm:w-auto">
-            <Search className="w-4 h-4 mr-1.5" />
-            Find trains
-          </GlassButton>
-        </form>
-
-        <div className="mt-4 pt-3 border-t border-[var(--border-glass)] flex items-center gap-2 flex-wrap text-xs text-[var(--text-muted)]">
-          <span className="font-bold uppercase tracking-wider text-[10px]">
-            Major Junctions:
-          </span>
-          {POPULAR_STATIONS.map((stn) => (
-            <button
-              key={stn.code}
-              type="button"
-              onClick={() => router.push(`/station?code=${stn.code}`)}
-              className={`hover:text-coral transition-colors cursor-pointer ${
-                activeCode === stn.code ? "font-bold text-coral underline" : ""
-              }`}
-            >
-              {stn.name} ({stn.code})
-            </button>
-          ))}
-        </div>
-      </GlassCard>
-
-      {isLoading ? (
-        <div className="space-y-4">
-          <LoadingSkeleton variant="card" className="h-32" />
-          <LoadingSkeleton variant="card" className="h-20" />
-          <LoadingSkeleton variant="card" className="h-20" />
-        </div>
-      ) : error ? (
-        <div className="space-y-4">
-          <GlassCard className="p-5 border border-amber-500/35 bg-amber-500/5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="flex items-start gap-3">
-              <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
-              <div className="text-xs text-[var(--text-secondary)]">
-                <p className="font-bold text-[var(--text-primary)]">
-                  Live Station Board Unavailable ({activeCode})
-                </p>
-                <p className="mt-1">{error}</p>
-              </div>
-            </div>
-            <a
-              href="https://enquiry.indianrail.gov.in/mntes/"
-              target="_blank"
-              rel="noreferrer"
-              className="px-3 py-1.5 rounded-xl bg-coral text-white text-xs font-bold inline-flex items-center gap-1 shrink-0 self-start sm:self-auto"
-            >
-              <span>Open NTES</span>
-              <ExternalLink className="w-3 h-3" />
-            </a>
-          </GlassCard>
-          <CatalogMatches from={codeParam.toUpperCase()} />
-        </div>
-      ) : board ? (
-        <StationBoardView
-          board={board}
-          activeType={activeType}
-          onTypeChange={setActiveType}
-        />
-      ) : null}
-    </div>
-  );
-}
-
 export default function StationPage() {
+  const featuredStations = getIndexableStations(12);
+
   return (
-    <Suspense fallback={<LoadingSkeleton variant="card" className="h-64" />}>
-      <StationBoardContent />
-    </Suspense>
+    <>
+      <JsonLd
+        data={buildWebApplicationSchema({
+          name: "RailTrack India Live Station Arrival & Departure Board",
+          description:
+            "Query live train arrivals, expected departures, and delays at Indian Railway stations.",
+          path: "/station",
+        })}
+      />
+      <JsonLd
+        data={buildBreadcrumbSchema([
+          { name: "Home", path: "/" },
+          { name: "Live Station Board", path: "/station" },
+        ])}
+      />
+      <JsonLd data={buildFaqSchema(STATION_FAQS)} />
+
+      <div className="space-y-2 mb-4 max-w-3xl mx-auto text-center">
+        <h1 className="text-3xl sm:text-4xl font-black text-[var(--text-primary)] tracking-tight flex items-center justify-center gap-2">
+          <Building2 className="w-7 h-7 text-coral shrink-0" />
+          <span>
+            Live Station <span className="text-coral">Arrival & Departure</span>
+          </span>
+        </h1>
+        <p className="text-xs sm:text-sm text-[var(--text-secondary)]">
+          Inspect live arrival and departure boards across Indian Railways stations or explore permanent station timetable directories.
+        </p>
+      </div>
+
+      <StationBoardClient />
+
+      <div className="mt-12 space-y-8 border-t border-[var(--border-glass)] pt-8">
+        <section className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-xl font-black text-[var(--text-primary)]">
+              Dedicated Railway Station Profiles
+            </h2>
+            <Link
+              href="/stations"
+              className="text-xs font-bold text-coral hover:underline inline-flex items-center gap-1"
+            >
+              <span>Explore All Stations</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </Link>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
+            {featuredStations.map((stn) => (
+              <Link key={stn.code} href={`/stations/${stn.code}`}>
+                <GlassCard
+                  variant="interactive"
+                  className="p-4 border border-[var(--border-glass)] h-full"
+                >
+                  <div className="font-extrabold text-sm text-coral">
+                    {stn.code}
+                  </div>
+                  <div className="font-bold text-xs text-[var(--text-primary)] truncate mt-0.5">
+                    {stn.name}
+                  </div>
+                  <div className="text-[11px] text-[var(--text-muted)] mt-1">
+                    {stn.state || "India"} • {stn.zone || "IR"}
+                  </div>
+                </GlassCard>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <SeoFaqSection title="Live Station Board FAQs" faqs={STATION_FAQS} />
+      </div>
+    </>
   );
 }

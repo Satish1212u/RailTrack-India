@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { Train, ShieldCheck, Heart, ExternalLink } from "lucide-react";
+import { Train, ShieldCheck } from "lucide-react";
 import { useLanguage } from "@/lib/i18n/LanguageContext";
 
 export const Footer: React.FC = () => {
@@ -29,7 +29,7 @@ export const Footer: React.FC = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-8 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-8 text-xs">
           <div>
             <h4 className="font-bold text-[var(--text-primary)] uppercase tracking-wider mb-3">
               {t("footer.features")}
@@ -51,8 +51,13 @@ export const Footer: React.FC = () => {
                 </Link>
               </li>
               <li>
-                <Link href="/favourites" className="hover:text-coral transition-colors">
-                  {t("nav.favourites")}
+                <Link href="/pnr" className="hover:text-coral transition-colors">
+                  {t("nav.pnr")}
+                </Link>
+              </li>
+              <li>
+                <Link href="/hi" className="hover:text-coral transition-colors">
+                  हिंदी पोर्टल (Hindi)
                 </Link>
               </li>
             </ul>
@@ -64,23 +69,28 @@ export const Footer: React.FC = () => {
             </h4>
             <ul className="space-y-2 text-[var(--text-secondary)]">
               <li>
-                <Link href="/train-status?train=12951" className="hover:text-coral transition-colors">
+                <Link href="/train/12566" className="hover:text-coral transition-colors">
+                  12566 Bihar Sampark Kranti
+                </Link>
+              </li>
+              <li>
+                <Link href="/train/12951" className="hover:text-coral transition-colors">
                   12951 Mumbai Rajdhani
                 </Link>
               </li>
               <li>
-                <Link href="/train-status?train=12002" className="hover:text-coral transition-colors">
+                <Link href="/train/12002" className="hover:text-coral transition-colors">
                   12002 Bhopal Shatabdi
                 </Link>
               </li>
               <li>
-                <Link href="/train-status?train=22436" className="hover:text-coral transition-colors">
+                <Link href="/train/22436" className="hover:text-coral transition-colors">
                   22436 Vande Bharat
                 </Link>
               </li>
               <li>
-                <Link href="/train-status?train=12301" className="hover:text-coral transition-colors">
-                  12301 Howrah Rajdhani
+                <Link href="/stations" className="hover:text-coral transition-colors">
+                  All Stations Directory
                 </Link>
               </li>
             </ul>
@@ -88,19 +98,68 @@ export const Footer: React.FC = () => {
 
           <div>
             <h4 className="font-bold text-[var(--text-primary)] uppercase tracking-wider mb-3">
-              {t("footer.standards")}
+              Platform & Trust
             </h4>
             <ul className="space-y-2 text-[var(--text-secondary)]">
-              <li className="text-[var(--text-muted)]">{t("footer.zeroSynthetic")}</li>
-              <li className="text-[var(--text-muted)]">{t("footer.verifiedAttribution")}</li>
-              <li className="text-[var(--text-muted)]">{t("footer.serverIsolation")}</li>
+              <li>
+                <Link href="/about" className="hover:text-coral transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/data-sources" className="hover:text-coral transition-colors">
+                  Data Sources
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="hover:text-coral transition-colors">
+                  Contact Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/disclaimer" className="hover:text-coral transition-colors">
+                  Disclaimer
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="font-bold text-[var(--text-primary)] uppercase tracking-wider mb-3">
+              Legal & Policies
+            </h4>
+            <ul className="space-y-2 text-[var(--text-secondary)]">
+              <li>
+                <Link href="/privacy-policy" className="hover:text-coral transition-colors">
+                  Privacy Policy
+                </Link>
+              </li>
+              <li>
+                <Link href="/terms" className="hover:text-coral transition-colors">
+                  Terms of Service
+                </Link>
+              </li>
+              <li>
+                <Link href="/trains-between" className="hover:text-coral transition-colors">
+                  Railway Corridors
+                </Link>
+              </li>
+              <li className="text-[var(--text-muted)] text-[11px]">
+                {t("footer.zeroSynthetic")}
+              </li>
             </ul>
           </div>
         </div>
       </div>
 
       <div className="max-w-7xl mx-auto mt-8 pt-6 border-t border-[var(--border-glass)] flex flex-col sm:flex-row items-center justify-between text-[11px] text-[var(--text-muted)] gap-3">
-        <span>© {new Date().getFullYear()} {t("footer.allRights")}</span>
+        <span>
+          © {new Date().getFullYear()} {t("footer.allRights")} • Built by{" "}
+          <Link href="/about" className="font-semibold text-[var(--text-primary)] hover:text-coral">
+            Satish Gupta
+          </Link>{" "}
+          (Developer & Automation Engineer)
+        </span>
         <span className="flex items-center gap-1">
           {t("footer.precision")}
         </span>
